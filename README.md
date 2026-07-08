@@ -183,6 +183,38 @@ Current status:
 - Created a provider-independent LLM layer for model flexibility
 - Exposed the workflow through a REST API for real-world use
 
+# Development Workflow & Testing Guide
+
+## Development Workflow
+
+A recommended development workflow for KnowledgeOS is:
+
+1. Activate the Python environment
+2. Make targeted code changes
+3. Run automated tests
+4. Verify LLM configuration
+5. Test the API locally
+6. Commit changes with a clear message
+
+## Step 1: Run Automated Tests
+
+KnowledgeOS includes a comprehensive automated test suite covering:
+
+- LLM layer
+- RAG pipeline
+- Agents
+- LangGraph workflows
+- Memory system
+- Tool framework
+- Evaluation framework
+- API layer
+
+Run the full suite with:
+
+```bash
+py -m pytest -q
+```
+
 ## Future Improvements
 
 Planned enhancements include:
