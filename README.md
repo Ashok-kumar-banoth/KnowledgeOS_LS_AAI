@@ -103,6 +103,31 @@ print(f"Average Quality: {stats['avg_overall']:.2f}")
 print(f"Evaluations Run: {stats['count']}")
 ```
 
+## Multi-Provider LLM Architecture
+
+KnowledgeOS now supports multiple LLM providers while preserving the existing architecture.
+
+Supported providers:
+- Google Gemini
+- Groq inference engine
+
+Benefits:
+- flexibility for different workloads
+- performance optimization per provider
+- reduced vendor dependency
+
+Architecture flow:
+
+Application
+↓
+LLM Client
+↓
+Provider Layer
+↓
+Gemini / Groq
+
+The application continues to use the existing LLM abstraction entry point through the same client interface, so agents, workflow orchestration, memory, and API behavior remain unchanged.
+
 ## Project Architecture Overview
 
 The final KnowledgeOS system will include these key components:

@@ -1,12 +1,12 @@
-"""
-LLM Client for KnowledgeOS.
+"""LLM Client for KnowledgeOS.
 
-Provides abstraction layer for interacting with Google Generative AI (Gemini).
+Provides abstraction layer for interacting with multiple LLM providers.
 Handles initialization, request/response management, error handling, and retries.
 """
 
+import importlib
+import os
 from typing import Any, Optional, Type, TypeVar
-import google.generativeai as genai
 from tenacity import (
     retry,
     stop_after_attempt,
@@ -18,6 +18,10 @@ from config.settings import settings
 from utils.logger import logger
 from llm.schemas import LLMRequest, LLMResponse, StructuredLLMResponse
 from llm.prompts.base_prompts import get_prompt
+from llm.providers import BaseLLMProvider, GeminiProvider, GroqProvider
+
+
+genai = importlib.import_module("google.generativeai")
 
 T = TypeVar("T", bound=StructuredLLMResponse)
 
@@ -43,62 +47,51 @@ class LLMTimeoutError(LLMClientError):
 
 
 class LLMClient:
-    """
-    Unified LLM client for KnowledgeOS.
-    
-    Handles communication with Google Generative AI (Gemini).
-    Provides clean abstraction for model interaction, error handling,
-    and request/response management.
-    
-    Attributes:
-        model: The generative model instance
-        config: Configuration settings
-        
-    Example:
-        >>> client = LLMClient()
-        >>> response = client.generate("What is AI?")
-        >>> print(response.content)
-    """
-    
+    """Unified LLM client for KnowledgeOS."""
+
     def __init__(self):
         """Initialize the LLM client with configuration."""
         self.model: Optional[Any] = None
         self.config = settings
+        self.provider: Optional[BaseLLMProvider] = None
+        self.provider_name: str = ""
         self._initialize()
-    
+
     def _initialize(self) -> None:
-        """
-        Initialize the Gemini model.
-        
-        Raises:
-            LLMInitializationError: If initialization fails
-        """
+        """Initialize the configured provider."""
         try:
             logger.info("Initializing LLM client")
-            
-            # Check for API key
-            api_key = self.config.gemini_api_key
-            if not api_key:
-                logger.warning("GEMINI_API_KEY not set - LLM features will be limited")
-                return
-            
-            # Configure Generative AI
-            genai.configure(api_key=api_key)
-            
-            # Initialize model
-            model_name = self.config.llm_model
-            logger.info(f"Loading model: {model_name}")
-            
-            self.model = genai.GenerativeModel(
-                model_name=model_name,
-                generation_config={
-                    "temperature": self.config.llm_temperature,
-                    "max_output_tokens": self.config.llm_max_tokens,
-                },
-            )
-            
-            logger.info(f"LLM client initialized successfully with {model_name}")
-            
+            configured_provider = (getattr(self.config, "llm_provider", None) or "gemini").lower()
+            env_provider = os.getenv("LLM_PROVIDER", "").strip().lower()
+            provider_name = env_provider or configured_provider
+            self.provider_name = provider_name
+
+            if provider_name not in {"gemini", "groq"}:
+                raise LLMInitializationError(
+                    f"Unsupported LLM provider '{provider_name}'. Supported providers: gemini, groq"
+                )
+
+            if provider_name == "groq" and not getattr(self.config, "groq_api_key", None):
+                provider_name = "gemini"
+                self.provider_name = provider_name
+
+            if provider_name == "gemini":
+                self.provider = GeminiProvider(
+                    api_key=self.config.gemini_api_key,
+                    model_name=self.config.llm_model,
+                )
+            elif provider_name == "groq":
+                self.provider = GroqProvider(
+                    api_key=self.config.groq_api_key,
+                    model_name=self.config.groq_model or self.config.llm_model,
+                )
+            else:
+                raise LLMInitializationError(f"Unsupported LLM provider: {provider_name}")
+
+            self.provider.initialize()
+            self.model = self.provider.client
+            logger.info(f"LLM client initialized successfully with provider {provider_name}")
+
         except Exception as e:
             error_msg = f"Failed to initialize LLM client: {str(e)}"
             logger.error(error_msg)
@@ -111,7 +104,7 @@ class LLMClient:
         Returns:
             True if model is initialized, False otherwise
         """
-        return self.model is not None
+        return self.provider is not None and self.provider.initialized
     
     @retry(
         stop=stop_after_attempt(3),
@@ -132,13 +125,15 @@ class LLMClient:
         Raises:
             LLMAPIError: If API request fails
         """
-        if not self.is_initialized():
-            raise LLMAPIError("LLM client not initialized. Set GEMINI_API_KEY in .env")
+        if not self.is_initialized() or self.provider is None:
+            raise LLMAPIError("LLM client not initialized. Configure a valid provider and API key")
         
         try:
             logger.debug(f"Sending request to LLM: {prompt[:100]}...")
-            response = self.model.generate_content(prompt)
-            return response.text
+            response = self.provider.generate(prompt)
+            if not response.success:
+                raise LLMAPIError(response.error or "Generation failed")
+            return response.content
         except Exception as e:
             logger.error(f"LLM API error: {str(e)}")
             raise LLMAPIError(f"Failed to generate content: {str(e)}") from e
@@ -181,6 +176,7 @@ class LLMClient:
                 metadata={
                     "temperature": self.config.llm_temperature,
                     "max_tokens": self.config.llm_max_tokens,
+                    "provider": self.provider_name,
                 },
             )
             
@@ -300,6 +296,9 @@ class LLMClient:
                 else f"{schema_instructions}\n\nQuery: {prompt}"
             )
             
+            if self.provider is not None and self.provider.initialized:
+                return self.provider.generate_structured(full_prompt, response_schema, system_prompt)
+
             response = self.generate(full_prompt)
             
             if not response.success:
@@ -343,9 +342,11 @@ class LLMClient:
         
         return {
             "model": self.config.llm_model,
+            "provider": self.provider_name,
             "temperature": self.config.llm_temperature,
             "max_tokens": self.config.llm_max_tokens,
             "timeout": self.config.llm_timeout,
             "max_retries": self.config.llm_max_retries,
-            "api_key_configured": bool(self.config.gemini_api_key),
+            "gemini_api_key_configured": bool(self.config.gemini_api_key),
+            "groq_api_key_configured": bool(self.config.groq_api_key),
         }

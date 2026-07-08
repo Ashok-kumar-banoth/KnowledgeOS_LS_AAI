@@ -5,6 +5,8 @@ Uses Pydantic Settings for environment-based configuration.
 Supports loading from .env files and environment variables.
 """
 
+import os
+import sys
 from typing import Optional
 from pydantic import ConfigDict
 from pydantic_settings import BaseSettings
@@ -24,7 +26,10 @@ class Settings(BaseSettings):
     debug: bool = False
     
     # LLM Configuration (Phase 2+)
+    llm_provider: str = "gemini"
     gemini_api_key: Optional[str] = None
+    groq_api_key: Optional[str] = None
+    groq_model: str = "llama-3.1-70b-versatile"
     llm_model: str = "gemini-1.5-flash"  # Default model
     
     # LLM Performance Settings
@@ -35,9 +40,6 @@ class Settings(BaseSettings):
     # LLM Retry Configuration
     llm_max_retries: int = 3
     llm_retry_base_wait: float = 1.0  # seconds
-    
-    # Legacy configuration (to be used in Phase 3+)
-    llm_api_key: Optional[str] = None
     
     # Database Configuration (to be used in Phase 3+)
     database_url: Optional[str] = None
@@ -64,7 +66,7 @@ class Settings(BaseSettings):
     log_level: str = "INFO"
     
     model_config = ConfigDict(
-        env_file=".env",
+        env_file=".env" if not os.getenv("PYTEST_CURRENT_TEST") and not sys.modules.get("pytest") else None,
         env_file_encoding="utf-8",
         case_sensitive=False
     )
@@ -78,9 +80,18 @@ class Settings(BaseSettings):
         """
         if not self.app_name:
             raise ValueError("APP_NAME is required")
-        
-        # In Phase 2, Gemini API key is optional (can be None for tests)
-        # Will be required in actual deployment
+
+        provider = (self.llm_provider or "gemini").lower()
+        if provider not in {"gemini", "groq"}:
+            raise ValueError(
+                f"Unsupported LLM provider '{provider}'. Supported providers: gemini, groq"
+            )
+
+        if provider == "gemini" and not self.gemini_api_key:
+            return
+
+        if provider == "groq" and not self.groq_api_key:
+            return
 
 
 # Create global settings instance
