@@ -1,0 +1,44 @@
+version: '3.8'
+
+services:
+  knowledge-api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: knowledgeos-api
+    ports:
+      - "8000:8000"
+    environment:
+      - PYTHONUNBUFFERED=1
+      - API_HOST=0.0.0.0
+      - API_PORT=8000
+      - API_ENVIRONMENT=production
+      - API_WORKERS=4
+      - LOG_LEVEL=INFO
+      - DEBUG=false
+    volumes:
+      - ./data:/app/data
+      - ./config:/app/config
+      - ./logs:/app/logs
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/api/v1/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+    restart: unless-stopped
+    networks:
+      - knowledgeos-network
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+networks:
+  knowledgeos-network:
+    driver: bridge
+
+volumes:
+  data:
+  logs:

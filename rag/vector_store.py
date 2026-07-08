@@ -231,3 +231,12 @@ class VectorStoreManager:
             "path": str(self.db_path),
             "path_exists": self.db_path.exists(),
         }
+
+
+class VectorStore(VectorStoreManager):
+    """Backward-compatible alias used by API and legacy imports."""
+
+    pass
+
+
+__all__ = ["VectorStoreManager", "VectorStore"]

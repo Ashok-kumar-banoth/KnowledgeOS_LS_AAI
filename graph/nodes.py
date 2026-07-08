@@ -272,6 +272,75 @@ def aggregator_node(state: AgentState) -> AgentState:
     return state
 
 
+def evaluation_node(state: AgentState) -> AgentState:
+    """Evaluate response quality and agent performance (Phase 9).
+
+    Runs after aggregator to provide comprehensive quality metrics:
+    - Response quality
+    - Retrieval quality
+    - Hallucination risk
+    - Agent performance
+
+    Updates state with evaluation result and quality score.
+    """
+    try:
+        from evaluation import EvaluationManager
+
+        logger.info("Evaluation node: computing quality metrics")
+
+        # Initialize evaluator
+        evaluator = EvaluationManager()
+
+        query = state.get("user_query", "")
+        response = state.get("final_answer", "")
+        retrieved_docs = state.get("retrieved_documents", [])
+        execution_time = state.get("execution_time", 0.0)
+
+        # Perform comprehensive evaluation
+        result = evaluator.evaluate(
+            query=query,
+            response=response,
+            context_docs=retrieved_docs,
+            state=state,
+            execution_time=execution_time,
+        )
+
+        # Update state with evaluation results
+        state["evaluation_result"] = {
+            "id": result.id,
+            "response_score": result.response_score,
+            "retrieval_score": result.retrieval_score,
+            "hallucination_score": result.hallucination_score,
+            "agent_score": result.agent_score,
+            "overall_score": result.overall_score,
+            "metadata": result.metadata,
+        }
+        state["quality_score"] = result.overall_score
+
+        # Extract agent metrics
+        agent_metrics = result.metadata.get("agent_metrics", {})
+        state["agent_metrics"] = agent_metrics
+
+        logger.info(
+            f"Evaluation node: quality_score={result.overall_score:.2f}, "
+            f"hallucination_risk={result.hallucination_score:.2f}"
+        )
+
+        state["next_action"] = "response_node"
+        return state
+
+    except Exception as exc:
+        logger.error(f"Evaluation node failed: {exc}")
+        # If evaluation fails, continue with default scores
+        state["evaluation_result"] = {
+            "error": str(exc),
+            "overall_score": 0.5,
+        }
+        state["quality_score"] = 0.5
+        state["next_action"] = "response_node"
+        return state
+
+
 def _build_tool_request(state: AgentState) -> dict[str, Any]:
     """Build a simple tool request from state for MCP-ready action execution."""
     existing_request = state.get("tool_request")

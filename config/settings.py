@@ -54,6 +54,12 @@ class Settings(BaseSettings):
     # Embedding Configuration
     embedding_model: str = "models/embedding-001"
     
+    # API Configuration (Phase 10+)
+    api_host: str = "0.0.0.0"
+    api_port: int = 8000
+    api_environment: str = "development"  # development, staging, production
+    api_workers: int = 4
+    
     # Logging Configuration
     log_level: str = "INFO"
     

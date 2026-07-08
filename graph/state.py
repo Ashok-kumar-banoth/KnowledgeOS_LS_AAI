@@ -14,6 +14,9 @@ class AgentState(TypedDict):
     - agent_response: Structured response returned by the KnowledgeAgent.
     - next_action: Routing hint for edge decisions.
     - error: Error message if any step fails, otherwise None.
+    - evaluation_result: EvaluationResult from evaluation node (Phase 9).
+    - quality_score: Overall quality score (0.0-1.0).
+    - agent_metrics: Detailed agent performance metrics.
     """
 
     user_query: str
@@ -33,3 +36,6 @@ class AgentState(TypedDict):
     conversation_id: NotRequired[str]
     memory_context: NotRequired[list[str]]
     previous_messages: NotRequired[list[dict[str, Any]]]
+    evaluation_result: NotRequired[dict[str, Any] | None]
+    quality_score: NotRequired[float]
+    agent_metrics: NotRequired[dict[str, Any] | None]

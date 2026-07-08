@@ -14,6 +14,7 @@ from graph.edges import route_from_supervisor, should_retrieve
 from graph.nodes import (
     aggregator_node,
     action_agent_node,
+    evaluation_node,
     input_node,
     knowledge_agent_node,
     reasoning_agent_node,
@@ -83,6 +84,7 @@ class KnowledgeGraph:
             "knowledge_agent_node",
             lambda state: knowledge_agent_node(state, self.knowledge_agent),
         )
+        self.workflow.add_node("evaluation_node", evaluation_node)
         self.workflow.add_node("response_node", response_node)
 
         self.workflow.add_edge(START, "input_node")
@@ -94,7 +96,8 @@ class KnowledgeGraph:
                 "response_node": "response_node",
             },
         )
-        self.workflow.add_edge("knowledge_agent_node", "response_node")
+        self.workflow.add_edge("knowledge_agent_node", "evaluation_node")
+        self.workflow.add_edge("evaluation_node", "response_node")
         self.workflow.add_edge("response_node", END)
 
     def _build_multi_agent_workflow(self) -> None:
@@ -121,6 +124,7 @@ class KnowledgeGraph:
             lambda state: action_agent_node(state, self.action_agent),
         )
         self.workflow.add_node("aggregator_node", aggregator_node)
+        self.workflow.add_node("evaluation_node", evaluation_node)
         self.workflow.add_node("response_node", response_node)
 
         self.workflow.add_edge(START, "input_node")
@@ -140,13 +144,18 @@ class KnowledgeGraph:
         self.workflow.add_edge("reasoning_agent_node", "action_agent_node")
         self.workflow.add_edge("verification_agent_node", "action_agent_node")
         self.workflow.add_edge("action_agent_node", "aggregator_node")
-        self.workflow.add_edge("aggregator_node", "response_node")
+        self.workflow.add_edge("aggregator_node", "evaluation_node")
+        self.workflow.add_edge("evaluation_node", "response_node")
         self.workflow.add_edge("response_node", END)
 
     def run(self, user_query: str, conversation_id: str = "default") -> AgentState:
         """Execute the compiled graph for a query and return final state."""
+        import time
+
         if self.app is None:
             self.build()
+
+        start_time = time.time()
 
         initial_state: AgentState = {
             "user_query": user_query,
@@ -166,9 +175,20 @@ class KnowledgeGraph:
             "conversation_id": conversation_id,
             "memory_context": [],
             "previous_messages": [],
+            "evaluation_result": None,
+            "quality_score": 0.5,
+            "agent_metrics": None,
         }
 
         logger.info("KnowledgeGraph: starting workflow execution")
         result = self.app.invoke(initial_state)
-        logger.info("KnowledgeGraph: workflow execution complete")
+
+        # Calculate execution time
+        execution_time = time.time() - start_time
+        result["execution_time"] = execution_time
+
+        logger.info(
+            f"KnowledgeGraph: workflow execution complete in {execution_time:.2f}s, "
+            f"quality_score={result.get('quality_score', 0.5):.2f}"
+        )
         return result
