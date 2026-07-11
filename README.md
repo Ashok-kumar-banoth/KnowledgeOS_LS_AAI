@@ -1,225 +1,281 @@
 # KnowledgeOS
 
-Autonomous Multi-Agent AI Knowledge Platform
+KnowledgeOS is a production-ready multi-agent AI knowledge assistant built with LangGraph, FastAPI, Retrieval-Augmented Generation (RAG), FAISS, memory orchestration, evaluation tooling, Gemini/Groq LLM support, and Docker. It is designed to provide reliable, modular, and extensible knowledge workflows for enterprise-style AI applications.
 
-KnowledgeOS is a production-oriented AI platform for building autonomous knowledge workflows that can reason over documents, interact with tools, maintain memory, and deliver grounded responses. It combines multi-agent orchestration, retrieval-augmented generation, provider-flexible LLM access, and a deployable API layer into a single engineering-focused system.
+## Badges
 
-## Overview
+![Python](https://img.shields.io/badge/Python-3.11%2B-blue)
+![FastAPI](https://img.shields.io/badge/FastAPI-0.110%2B-009688)
+![LangGraph](https://img.shields.io/badge/LangGraph-Workflow-6A5ACD)
+![Gemini](https://img.shields.io/badge/Gemini-LLM-8A2BE2)
+![Groq](https://img.shields.io/badge/Groq-LLM-FF6B6B)
+![FAISS](https://img.shields.io/badge/FAISS-Vector%20Search-4CAF50)
+![Docker](https://img.shields.io/badge/Docker-Ready-2496ED)
+![MIT License](https://img.shields.io/badge/License-MIT-green)
 
-Modern organizations work with large volumes of unstructured knowledge spread across documents, tools, and internal systems. KnowledgeOS provides an autonomous AI system that can understand user queries, retrieve relevant information, reason through specialized agents, execute actions using tools, maintain memory, and evaluate response quality.
+## Features
 
-## Key Features
-
-| Feature | Description |
-|---|---|
-| Multi-Agent System | Supervisor, Retrieval, Reasoning, Verification, and Action agents collaborate in a structured workflow. |
-| RAG Pipeline | Documents are ingested, chunked, embedded, and retrieved to ground responses in relevant context. |
-| LangGraph Orchestration | Workflow state, routing, and coordination are managed through a graph-based execution layer. |
-| Memory System | Supports short-term conversational context and long-term persistent memory. |
-| Tool Framework | Includes reusable tools for file, search, and database-style operations. |
-| Evaluation Framework | Measures response quality, retrieval relevance, reliability, and agent execution outcomes. |
-| Multi-provider LLM | Supports Google Gemini and Groq through a provider abstraction layer. |
-| Production API | Exposes the platform through FastAPI REST endpoints for querying and monitoring. |
-| Deployment | Includes Docker-based deployment support for local and containerized environments. |
+- Multi-Agent Architecture with specialized agents for retrieval, reasoning, verification, and action execution
+- LangGraph-based workflow orchestration for deterministic agent sequencing
+- Retrieval-Augmented Generation (RAG) for grounded knowledge responses
+- FAISS vector database support for fast semantic retrieval
+- Long-term and short-term memory integration for context-aware interactions
+- Multi-LLM support using Gemini and Groq
+- Evaluation and reliability framework for scoring response quality and confidence
+- FastAPI REST API for seamless integration into applications
+- Docker deployment support for consistent environments
+- Automated testing with Pytest
+- Modular and extensible codebase for future enhancements
 
 ## System Architecture
 
-```mermaid
-flowchart TD
-    U[User] --> A[FastAPI Layer]
-    A --> B[LangGraph Orchestrator]
-    B --> C[Supervisor Agent]
+The architecture diagram will be added here:
 
-    C --> D[Retrieval Agent]
-    C --> E[Reasoning Agent]
-    C --> F[Verification Agent]
-    C --> G[Action Agent]
+![Architecture Diagram](docs/architecture.png)
 
-    D --> H[RAG Pipeline]
-    E --> I[Memory System]
-    F --> J[Evaluation Layer]
-    G --> K[Tool Framework]
+> Placeholder for the project architecture diagram.
 
-    H --> L[Files / Search / Database]
-    K --> L
-```
+## Workflow
 
-## Multi-Agent Workflow
+The KnowledgeOS workflow follows a structured multi-step pipeline:
 
-### Supervisor Agent
-Responsibilities include understanding the task, selecting the appropriate workflow path, and coordinating other agents.
+User Query
 
-### Retrieval Agent
-Responsibilities include searching the knowledge base, retrieving relevant context, and grounding subsequent reasoning.
+↓
 
-### Reasoning Agent
-Responsibilities include analyzing retrieved context, synthesizing responses, and forming useful conclusions.
+FastAPI
 
-### Verification Agent
-Responsibilities include validating outputs, checking for inconsistencies, and reducing hallucination risk.
+↓
 
-### Action Agent
-Responsibilities include executing external actions, invoking tools, and interacting with surrounding systems.
+Supervisor Agent
 
-## RAG Architecture
+↓
 
-```text
-Documents
-  -> Loader
-  -> Text Chunking
-  -> Embeddings
-  -> Vector Database
-  -> Retriever
-  -> LLM Generation
-```
+Retrieval Agent
 
-This design enables semantic search, vector-based retrieval, and grounded answers that are anchored in source material rather than relying solely on model memory.
+↓
 
-## Multi-Provider LLM Architecture
+Vector Store (FAISS)
 
-```text
-Application
-  -> LLM Client
-  -> Provider Layer
-  -> Gemini Provider
-  -> Groq Provider
-```
+↓
 
-The abstraction layer provides provider flexibility, reduces vendor lock-in, and makes it easier to optimize model selection by workload.
+Reasoning Agent
 
-## Memory Architecture
+↓
 
-Short-term memory preserves immediate conversational context, while long-term memory stores persistent information that can be recalled later.
+Verification Agent
+
+↓
+
+Action Agent
+
+↓
+
+Aggregator
+
+↓
+
+Evaluation
+
+↓
+
+Final Response
+
+## Project Structure
 
 ```text
-Agent -> Memory Manager -> Storage
+KnowledgeOS/
+├── api/
+│   ├── dependencies.py
+│   ├── main.py
+│   ├── routes.py
+│   └── schemas.py
+├── agents/
+│   ├── action_agent.py
+│   ├── base_agent.py
+│   ├── knowledge_agent.py
+│   ├── reasoning_agent.py
+│   ├── retrieval_agent.py
+│   ├── supervisor_agent.py
+│   └── verification_agent.py
+├── config/
+│   └── settings.py
+├── data/
+│   └── vectorstore/
+├── docs/
+├── evaluation/
+│   └── agent_evaluator.py
+├── graph/
+│   ├── edges.py
+│   ├── nodes.py
+│   ├── state.py
+│   └── workflow.py
+├── llm/
+│   └── client.py
+├── memory/
+│   └── storage.py
+├── rag/
+│   ├── embeddings.py
+│   ├── loaders.py
+│   ├── pipeline.py
+│   ├── retriever.py
+│   ├── splitter.py
+│   └── vector_store.py
+├── services/
+│   └── knowledge_service.py
+├── tests/
+│   ├── test_api.py
+│   ├── test_multi_agent.py
+│   ├── test_rag.py
+│   └── test_knowledge_service.py
+├── .env.example
+├── Dockerfile
+├── requirements.txt
+└── README.md
 ```
 
-## Evaluation Framework
+## Installation
 
-KnowledgeOS includes a dedicated evaluation layer that measures reliability and quality across the system.
-
-### Response Quality
-- relevance
-- completeness
-- clarity
-
-### Retrieval Quality
-- context relevance
-- source grounding
-
-### Reliability
-- hallucination risk
-- consistency
-
-### Agent Performance
-- execution success
-- routing success
-- decision quality
-
-## API Usage
-
-KnowledgeOS exposes a FastAPI-based interface for querying and monitoring the system.
-
-### Endpoints
-- POST /api/v1/query
-- GET /api/v1/health
-- GET /api/v1/status
-- GET /api/v1/metrics
-
-Example request:
-
-```json
-{
-  "query": "Summarize the latest project documentation",
-  "conversation_id": "demo-session"
-}
-```
-
-## Deployment
-
-### Local
+Clone the repository and set up the environment:
 
 ```bash
+git clone https://github.com/your-username/KnowledgeOS.git
+cd KnowledgeOS
+python -m venv .venv
+source .venv/bin/activate  # On Windows: .venv\Scripts\activate
 pip install -r requirements.txt
-python main.py
 ```
 
-### Docker
+Copy the environment template and configure your API keys:
 
 ```bash
-docker compose up
+copy .env.example .env
 ```
 
-## Testing
+Then update the `.env` file with your Gemini and Groq credentials.
 
-KnowledgeOS includes comprehensive automated testing with a strong emphasis on reliability and regression protection.
+## Running the Project
 
-Current status:
-- 190+ tests passing
-- unit tests
-- integration tests
-- mocked API tests
+Start the FastAPI server:
 
-## Technology Stack
+```bash
+py -m uvicorn api.main:app --reload
+```
 
-| Category | Technologies |
-|---|---|
-| Language | Python |
-| AI Frameworks | LangChain, LangGraph |
-| LLMs | Gemini, Groq |
-| Retrieval | Embeddings, FAISS |
-| Backend | FastAPI |
-| Database | SQLite |
-| Deployment | Docker |
-| Testing | Pytest |
+Open the Swagger UI:
 
-## Project Highlights
+```text
+http://127.0.0.1:8000/docs
+```
 
-- Designed a scalable multi-agent architecture using LangGraph
-- Built a production-style RAG pipeline for grounded retrieval
-- Implemented a tool-calling framework for agent actions
-- Added an evaluation system for response quality and reliability
-- Created a provider-independent LLM layer for model flexibility
-- Exposed the workflow through a REST API for real-world use
+## Running Tests
 
-# Development Workflow & Testing Guide
-
-## Development Workflow
-
-A recommended development workflow for KnowledgeOS is:
-
-1. Activate the Python environment
-2. Make targeted code changes
-3. Run automated tests
-4. Verify LLM configuration
-5. Test the API locally
-6. Commit changes with a clear message
-
-## Step 1: Run Automated Tests
-
-KnowledgeOS includes a comprehensive automated test suite covering:
-
-- LLM layer
-- RAG pipeline
-- Agents
-- LangGraph workflows
-- Memory system
-- Tool framework
-- Evaluation framework
-- API layer
-
-Run the full suite with:
+Run the automated test suite:
 
 ```bash
 py -m pytest -q
 ```
 
+Current verification status:
+
+- 192 Passed
+- 1 Skipped
+
+## API Endpoints
+
+### POST /api/v1/query
+
+Send a natural-language query to the KnowledgeOS workflow.
+
+Example request:
+
+```json
+{
+  "query": "Who issued the offer letter?",
+  "include_sources": true
+}
+```
+
+Example response:
+
+```json
+{
+  "answer": "The offer letter was issued by the HR Team of Tutorlac.",
+  "sources": [
+    {
+      "title": "Source",
+      "content": "Offer letter content excerpt...",
+      "relevance": 0.5
+    }
+  ],
+  "quality_score": 0.71,
+  "execution_time": 5.86,
+  "conversation_id": "conv_1783748000"
+}
+```
+
+### GET /api/v1/health
+
+Returns the health status of the application.
+
+### GET /api/v1/status
+
+Returns runtime and execution statistics.
+
+### GET /api/v1/metrics
+
+Returns aggregated evaluation metrics and request counts.
+
+## Technology Stack
+
+| Layer | Technology |
+| --- | --- |
+| Language | Python |
+| Workflow Engine | LangGraph |
+| LLM Orchestration | LangChain |
+| API | FastAPI |
+| Vector Search | FAISS |
+| Embeddings | Sentence Transformers |
+| LLM Providers | Gemini, Groq |
+| Containerization | Docker |
+| Testing | Pytest |
+| Storage | SQLite |
+
 ## Future Improvements
 
 Planned enhancements include:
-- MCP server integration
-- cloud deployment
-- authentication and access control
-- frontend dashboard
-- streaming responses
+
+- Streaming responses for better user experience
+- Multi-modal support for images and documents
+- Web UI for interactive knowledge exploration
+- Redis-based memory layer for distributed deployments
+- Cloud deployment support for production environments
+- Authentication and authorization for secure access
+
+## Project Highlights
+
+KnowledgeOS stands out through:
+
+- Multi-agent orchestration for complex knowledge tasks
+- Production-ready API layer
+- 192+ automated tests for reliability
+- Modular architecture for maintainability
+- RAG pipeline for grounded responses
+- Built-in evaluation framework for quality assurance
+- Docker support for easy deployment
+
+## License
+
+This project is licensed under the MIT License.
+
+## Acknowledgements
+
+Special thanks to the following projects and communities:
+
+- LangChain
+- LangGraph
+- Google Gemini
+- Groq
+- FastAPI
+- FAISS
+- Sentence Transformers

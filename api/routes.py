@@ -4,8 +4,9 @@ API routes for KnowledgeOS.
 Defines all REST endpoints for the knowledge system.
 """
 
+import re
 from datetime import datetime
-from typing import Optional
+from typing import Any, Optional
 
 from fastapi import APIRouter, Depends, HTTPException
 from utils.logger import logger
@@ -30,10 +31,143 @@ from api.dependencies import (
 router = APIRouter()
 
 
+def _coerce_page_number(value: Any) -> Optional[int]:
+    """Best-effort conversion of page metadata into an integer."""
+    if value is None or isinstance(value, bool):
+        return None
+    if isinstance(value, int):
+        return value if value > 0 else None
+    try:
+        page = int(str(value).strip())
+    except (TypeError, ValueError):
+        return None
+    return page if page > 0 else None
+
+
+def _short_snippet(text: Any, max_length: int = 200) -> str:
+    """Create a compact snippet without returning the full document content."""
+    if text is None:
+        return ""
+    text = re.sub(r"\s+", " ", str(text)).strip()
+    if not text:
+        return ""
+    return text if len(text) <= max_length else text[: max_length - 3].rstrip() + "..."
+
+
+def _format_source_item(source: Any) -> SourceItem:
+    """Normalize a retrieved source into the public API shape."""
+    if isinstance(source, SourceItem):
+        return source
+
+    if isinstance(source, dict):
+        metadata = source.get("metadata") or {}
+        if not isinstance(metadata, dict):
+            metadata = {}
+
+        title = (
+            source.get("title")
+            or metadata.get("source_file")
+            or metadata.get("source")
+            or metadata.get("title")
+            or "Unknown"
+        )
+        page = _coerce_page_number(
+            source.get("page")
+            or metadata.get("page")
+            or metadata.get("page_number")
+            or metadata.get("page_num")
+        )
+        score = source.get("score")
+        if score is None:
+            score = source.get("similarity_score")
+        if score is None:
+            score = source.get("relevance")
+        if score is None:
+            score = metadata.get("score")
+        if score is None:
+            score = metadata.get("similarity_score")
+        if score is None:
+            score = metadata.get("relevance")
+
+        snippet_text = source.get("snippet")
+        if snippet_text is None:
+            snippet_text = source.get("content") or source.get("page_content") or source.get("text") or ""
+
+        return SourceItem(
+            title=str(title),
+            page=page,
+            score=None if score is None else float(score),
+            snippet=_short_snippet(snippet_text),
+            content=_short_snippet(snippet_text),
+            relevance=None if score is None else float(score),
+        )
+
+    if isinstance(source, tuple) and len(source) == 2:
+        document, score = source
+        return _format_source_item(
+            {
+                "title": None,
+                "content": getattr(document, "page_content", ""),
+                "score": score,
+                "metadata": getattr(document, "metadata", {}) or {},
+            }
+        )
+
+    if hasattr(source, "metadata") and hasattr(source, "page_content"):
+        metadata = getattr(source, "metadata", {}) or {}
+        if not isinstance(metadata, dict):
+            metadata = {}
+        title = metadata.get("source_file") or metadata.get("source") or metadata.get("title") or "Unknown"
+        page = _coerce_page_number(
+            metadata.get("page") or metadata.get("page_number") or metadata.get("page_num")
+        )
+        score = metadata.get("score") or metadata.get("similarity_score") or metadata.get("relevance")
+        return SourceItem(
+            title=str(title),
+            page=page,
+            score=None if score is None else float(score),
+            snippet=_short_snippet(getattr(source, "page_content", "")),
+            content=_short_snippet(getattr(source, "page_content", "")),
+            relevance=None if score is None else float(score),
+        )
+
+    return SourceItem(
+        title="Unknown",
+        page=None,
+        score=None,
+        snippet=_short_snippet(str(source)),
+        content=_short_snippet(str(source)),
+        relevance=None,
+    )
+
+
 @router.post(
     "/query",
     response_model=QueryResponse,
     responses={
+        200: {
+            "description": "Successful query response with formatted source metadata",
+            "model": QueryResponse,
+            "content": {
+                "application/json": {
+                    "example": {
+                        "answer": "The offer letter was issued by the HR Team of Tutorlac.",
+                        "sources": [
+                            {
+                                "title": "Offer Letter_Tutorlac.pdf",
+                                "page": 1,
+                                "score": 0.91,
+                                "snippet": "We are delighted to offer you the role...",
+                            }
+                        ],
+                        "quality_score": 0.71,
+                        "execution_time": 5.86,
+                        "conversation_id": "conv_1783748000",
+                        "metadata": {},
+                    }
+                }
+            },
+        },
         503: {"model": ErrorResponse},
         422: {"model": ErrorResponse},
         500: {"model": ErrorResponse},
@@ -86,22 +220,11 @@ async def query_endpoint(
             sources = result.get("sources", [])
             conversation_id = result.get("conversation_id", request.conversation_id or "default")
             
-            # Build sources list with relevance
+            # Build sources list with richer retrieval metadata
             source_items = []
             if request.include_sources and sources:
                 for source in sources:
-                    if isinstance(source, dict):
-                        source_items.append(SourceItem(
-                            title=source.get("title", "Unknown"),
-                            content=source.get("content", source.get("page_content", ""))[:500],
-                            relevance=source.get("relevance", 0.5)
-                        ))
-                    else:
-                        source_items.append(SourceItem(
-                            title="Source",
-                            content=str(source)[:500],
-                            relevance=0.5
-                        ))
+                    source_items.append(_format_source_item(source))
             
             # Build response
             response = QueryResponse(

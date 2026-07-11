@@ -54,7 +54,8 @@ class Settings(BaseSettings):
     chunk_overlap: int = 200
     
     # Embedding Configuration
-    embedding_model: str = "models/embedding-001"
+    embedding_provider: str = "huggingface"
+    embedding_model: str = "sentence-transformers/all-MiniLM-L6-v2"
     
     # API Configuration (Phase 10+)
     api_host: str = "0.0.0.0"

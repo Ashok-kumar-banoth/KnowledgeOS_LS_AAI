@@ -201,6 +201,7 @@ class VectorStoreManager:
             self.vector_store = FAISS.load_local(
                 str(self.db_path),
                 self.embeddings.embeddings,
+                allow_dangerous_deserialization=True,
             )
             
             logger.info("Vector store loaded successfully")

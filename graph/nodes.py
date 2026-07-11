@@ -92,7 +92,7 @@ def supervisor_node(
         decision = supervisor_agent.run(query)
 
         state["supervisor_decision"] = decision
-        state["next_action"] = "parallel_agents"
+        state["next_action"] = "retrieval_agent_node"
         state["error"] = None
 
         return state
@@ -110,12 +110,6 @@ def retrieval_agent_node(
 ) -> AgentState:
     """Run retrieval agent when selected by supervisor decision."""
     try:
-        decision = state.get("supervisor_decision") or {}
-        selected = decision.get("selected_agents", [])
-        if "retrieval_agent_node" not in selected:
-            logger.info("Retrieval node: skipped by supervisor")
-            return {}
-
         if retrieval_agent is None:
             raise RuntimeError("RetrievalAgent instance is required")
 
@@ -133,8 +127,9 @@ def retrieval_agent_node(
         )
         return {
             "retrieved_documents": result.get("documents", []),
-            "context": result.get("documents", []),
+            "context": result.get("context", ""),
             "retrieval_output": retrieval_output,
+            "next_action": "reasoning_agent_node",
         }
 
     except Exception as exc:
@@ -155,12 +150,6 @@ def reasoning_agent_node(
 ) -> AgentState:
     """Run reasoning agent using retrieved context when available."""
     try:
-        decision = state.get("supervisor_decision") or {}
-        selected = decision.get("selected_agents", [])
-        if "reasoning_agent_node" not in selected:
-            logger.info("Reasoning node: skipped by supervisor")
-            return {}
-
         if reasoning_agent is None:
             raise RuntimeError("ReasoningAgent instance is required")
 
@@ -173,6 +162,7 @@ def reasoning_agent_node(
         logger.info("Reasoning node: reasoning output created")
         return {
             "reasoning_output": result,
+            "next_action": "verification_agent_node",
         }
 
     except Exception as exc:
@@ -192,12 +182,6 @@ def verification_agent_node(
 ) -> AgentState:
     """Run verification agent on reasoning output and evidence."""
     try:
-        decision = state.get("supervisor_decision") or {}
-        selected = decision.get("selected_agents", [])
-        if "verification_agent_node" not in selected:
-            logger.info("Verification node: skipped by supervisor")
-            return {}
-
         if verification_agent is None:
             raise RuntimeError("VerificationAgent instance is required")
 
@@ -214,6 +198,7 @@ def verification_agent_node(
         logger.info("Verification node: verification output created")
         return {
             "verification_output": result,
+            "next_action": "action_agent_node",
         }
 
     except Exception as exc:
@@ -384,6 +369,7 @@ def action_agent_node(
                 "action_output": {"success": True, "skipped": True},
                 "tool_request": None,
                 "tool_result": None,
+                "next_action": "aggregator_node",
             }
 
         tool_request = _build_tool_request(state)
@@ -395,6 +381,7 @@ def action_agent_node(
             "tool_request": action_output.get("tool_request", tool_request),
             "tool_result": action_output.get("tool_result"),
             "action_output": action_output,
+            "next_action": "aggregator_node",
         }
 
     except Exception as exc:
@@ -406,4 +393,5 @@ def action_agent_node(
             },
             "tool_request": None,
             "tool_result": None,
+            "next_action": "aggregator_node",
         }

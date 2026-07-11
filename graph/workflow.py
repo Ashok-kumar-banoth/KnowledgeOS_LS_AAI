@@ -10,7 +10,7 @@ from agents.reasoning_agent import ReasoningAgent
 from agents.retrieval_agent import RetrievalAgent
 from agents.supervisor_agent import SupervisorAgent
 from agents.verification_agent import VerificationAgent
-from graph.edges import route_from_supervisor, should_retrieve
+from graph.edges import should_retrieve
 from graph.nodes import (
     aggregator_node,
     action_agent_node,
@@ -129,19 +129,9 @@ class KnowledgeGraph:
 
         self.workflow.add_edge(START, "input_node")
         self.workflow.add_edge("input_node", "supervisor_node")
-        self.workflow.add_conditional_edges(
-            "supervisor_node",
-            route_from_supervisor,
-            {
-                "retrieval_agent_node": "retrieval_agent_node",
-                "reasoning_agent_node": "reasoning_agent_node",
-                "verification_agent_node": "verification_agent_node",
-                "action_agent_node": "action_agent_node",
-            },
-        )
-
-        self.workflow.add_edge("retrieval_agent_node", "action_agent_node")
-        self.workflow.add_edge("reasoning_agent_node", "action_agent_node")
+        self.workflow.add_edge("supervisor_node", "retrieval_agent_node")
+        self.workflow.add_edge("retrieval_agent_node", "reasoning_agent_node")
+        self.workflow.add_edge("reasoning_agent_node", "verification_agent_node")
         self.workflow.add_edge("verification_agent_node", "action_agent_node")
         self.workflow.add_edge("action_agent_node", "aggregator_node")
         self.workflow.add_edge("aggregator_node", "evaluation_node")

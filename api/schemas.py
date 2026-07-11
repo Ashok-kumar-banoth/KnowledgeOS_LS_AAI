@@ -17,11 +17,14 @@ class QueryRequest(BaseModel):
 
 
 class SourceItem(BaseModel):
-    """Source document in response."""
-    
-    title: str
-    content: str
-    relevance: float = Field(..., ge=0.0, le=1.0)
+    """Source document in response with richer retrieval metadata."""
+
+    title: str = Field(..., description="Source title or filename")
+    page: Optional[int] = Field(None, description="Page number when available")
+    score: Optional[float] = Field(None, ge=0.0, le=1.0, description="Retrieval similarity score")
+    snippet: str = Field(..., description="Short excerpt from the retrieved content")
+    content: Optional[str] = Field(None, description="Deprecated legacy field", exclude=True)
+    relevance: Optional[float] = Field(None, ge=0.0, le=1.0, description="Deprecated alias for score", exclude=True)
 
 
 class QueryResponse(BaseModel):

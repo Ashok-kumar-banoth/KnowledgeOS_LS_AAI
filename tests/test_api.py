@@ -33,7 +33,9 @@ def mock_knowledge_service():
             "sources": [
                 {
                     "title": "Test Document",
-                    "content": "Test content about the query",
+                    "page": 1,
+                    "score": 0.85,
+                    "snippet": "Test content about the query",
                     "relevance": 0.85,
                 }
             ],
@@ -149,8 +151,9 @@ class TestQueryEndpoint:
         
         assert len(data["sources"]) > 0
         assert data["sources"][0]["title"] == "Test Document"
-        assert "content" in data["sources"][0]
-        assert "relevance" in data["sources"][0]
+        assert data["sources"][0]["page"] == 1
+        assert data["sources"][0]["score"] == 0.85
+        assert "snippet" in data["sources"][0]
     
     def test_query_endpoint_without_sources(self, client, initialized_app_state):
         """Test query without sources."""
@@ -166,6 +169,35 @@ class TestQueryEndpoint:
         
         assert data["sources"] == []
     
+    def test_query_endpoint_maps_legacy_relevance_to_score(self, client, initialized_app_state):
+        """Test legacy relevance metadata is still mapped to the new score field."""
+        app_state.knowledge_service.process_query = AsyncMock(
+            return_value={
+                "answer": "Response",
+                "sources": [
+                    {
+                        "title": "Legacy Document",
+                        "content": "Legacy snippet content",
+                        "relevance": 0.77,
+                    }
+                ],
+                "quality_score": 0.82,
+                "execution_time": 0.45,
+                "conversation_id": "legacy",
+                "metadata": {},
+            }
+        )
+
+        response = client.post(
+            "/api/v1/query",
+            json={"query": "Legacy query", "include_sources": True},
+        )
+
+        assert response.status_code == 200
+        data = response.json()
+        assert data["sources"][0]["score"] == 0.77
+        assert data["sources"][0]["title"] == "Legacy Document"
+
     def test_query_endpoint_empty_query(self, client, initialized_app_state):
         """Test query endpoint with empty query."""
         request_data = {

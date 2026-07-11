@@ -17,6 +17,7 @@ from agents.retrieval_agent import RetrievalAgent
 from agents.reasoning_agent import ReasoningAgent
 from agents.verification_agent import VerificationAgent
 from agents.action_agent import ActionAgent
+from rag.embeddings import EmbeddingManager
 from rag.vector_store import VectorStoreManager
 from memory import MemoryManager
 
@@ -50,6 +51,27 @@ class KnowledgeService:
             # Initialize vector store
             logger.info("Initializing vector store...")
             vector_store = VectorStoreManager()
+
+            if vector_store.db_path.exists():
+                faiss_index_files = [
+                    vector_store.db_path / "index.faiss",
+                    vector_store.db_path / "index.pkl",
+                ]
+                if any(path.exists() for path in faiss_index_files):
+                    embedding_manager = EmbeddingManager()
+                    vector_store = VectorStoreManager(embeddings=embedding_manager, db_path=str(vector_store.db_path))
+                    logger.info("Loading existing vector store...")
+                    try:
+                        vector_store.load()
+                        logger.info("Vector store loaded successfully.")
+                    except FileNotFoundError:
+                        logger.warning("No existing vector store found.")
+                    except Exception as exc:
+                        logger.warning(f"Failed to load existing vector store: {exc}")
+                else:
+                    logger.warning("No existing vector store found.")
+            else:
+                logger.warning("No existing vector store found.")
             
             # Initialize memory manager
             logger.info("Initializing memory manager...")

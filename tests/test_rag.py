@@ -115,18 +115,19 @@ class TestEmbeddingManager:
     """Test embedding manager functionality."""
     
     def test_embedding_manager_initialization_no_key(self) -> None:
-        """Test EmbeddingManager without API key."""
+        """Test EmbeddingManager initializes with the local backend configuration."""
         with patch.object(settings, "gemini_api_key", None):
             manager = EmbeddingManager()
-            assert not manager.is_initialized()
-    
-    @patch("rag.embeddings.GoogleGenerativeAIEmbeddings")
+            assert manager.api_key is None
+
+    @patch("rag.embeddings.HuggingFaceEmbeddings")
     def test_embedding_manager_initialization_with_key(self, mock_embeddings) -> None:
-        """Test EmbeddingManager with API key."""
+        """Test EmbeddingManager uses the Hugging Face backend."""
+        mock_embeddings.return_value.embed_query.return_value = [0.1, 0.2, 0.3]
         with patch.object(settings, "gemini_api_key", "test-key"):
             manager = EmbeddingManager()
-            # Would be initialized if API key was valid
             assert manager.api_key == "test-key"
+            assert manager.model == settings.embedding_model
     
     def test_embedding_config(self) -> None:
         """Test embedding configuration."""
@@ -168,6 +169,29 @@ class TestVectorStoreManager:
             embeddings = EmbeddingManager()
             store = VectorStoreManager(embeddings=embeddings)
             assert not store.is_initialized()
+
+    def test_load_uses_dangerous_deserialization_for_local_faiss(self, tmp_path: Path) -> None:
+        """Test persisted FAISS indexes are loaded with the required deserialization flag."""
+        class DummyEmbeddings:
+            def __init__(self):
+                self.embeddings = object()
+
+            def is_initialized(self) -> bool:
+                return True
+
+        embeddings = DummyEmbeddings()
+        store = VectorStoreManager(embeddings=embeddings, db_path=str(tmp_path / "vectorstore"))
+        store.db_path.mkdir(parents=True, exist_ok=True)
+
+        with patch("rag.vector_store.FAISS.load_local", return_value=MagicMock()) as mock_load_local:
+            result = store.load()
+
+        assert result is True
+        mock_load_local.assert_called_once_with(
+            str(store.db_path),
+            embeddings.embeddings,
+            allow_dangerous_deserialization=True,
+        )
     
     def test_vector_store_get_info(self) -> None:
         """Test getting vector store info."""
