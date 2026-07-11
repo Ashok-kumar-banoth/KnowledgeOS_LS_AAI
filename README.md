@@ -24,11 +24,183 @@
 
 ## Table of Contents
 
+- [Installation](#installation)
+- [Quick Start Guide](#-quick-start-guide)
 - [Why KnowledgeOS?](#why-knowledgeos)
 - [Key Features](#key-features)
 - [Technology Stack](#technology-stack)
 - [System Architecture](#system-architecture)
 - [Project Highlights](#project-highlights)
+
+---
+
+## Installation
+
+Follow the steps below to set up KnowledgeOS locally on your machine.
+
+---
+
+## 🚀 Quick Start Guide
+
+### 1. Clone the Repository
+
+```bash
+git clone https://github.com/Ashok-kumar-banoth/KnowledgeOS_LS_AAI.git
+cd KnowledgeOS_LS_AAI
+```
+
+### 2. Create Virtual Environment
+
+#### Windows
+
+```powershell
+python -m venv .venv
+.venv\Scripts\activate
+```
+
+#### Linux/macOS
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+```
+
+### 3. Install Dependencies
+
+```bash
+pip install -r requirements.txt
+```
+
+### 4. Configure Environment Variables
+
+Create a `.env` file from `.env.example` and add your API keys.
+
+```env
+LLM_PROVIDER=groq
+GROQ_API_KEY=your_groq_api_key
+GEMINI_API_KEY=your_gemini_api_key
+```
+
+> Never use someone else’s API keys. Keep your credentials private and store them locally.
+
+### 5. Add Documents
+
+Place all PDFs or text documents inside the knowledge folder:
+
+```text
+data/raw/
+```
+
+Example:
+
+```text
+data/raw/
+OfferLetter.pdf
+Resume.pdf
+ResearchPaper.pdf
+```
+
+### 6. Build the Knowledge Base
+
+Run the following Python commands to ingest the documents and build the FAISS vector database:
+
+```python
+from rag import RAGPipeline
+
+pipeline = RAGPipeline()
+pipeline.ingest_documents("data/raw")
+```
+
+This creates the vector database inside:
+
+```text
+data/vectorstore/
+```
+
+> This step only needs to be performed when new documents are added.
+
+### 7. Start the API
+
+```bash
+py -m uvicorn api.main:app --reload
+```
+
+The API will be available at:
+
+```text
+http://127.0.0.1:8000
+```
+
+### 8. Open Swagger UI
+
+Open the interactive API documentation at:
+
+```text
+http://127.0.0.1:8000/docs
+```
+
+You can test every endpoint directly from Swagger UI.
+
+### 9. Test the Project
+
+Send a sample request with the following body:
+
+```json
+{
+  "query": "Who issued the offer letter?",
+  "include_sources": true
+}
+```
+
+A successful response should include:
+
+- Answer
+- Sources
+- Quality Score
+- Execution Time
+
+### 10. Running Tests
+
+```bash
+py -m pytest -q
+```
+
+All automated tests should pass after a successful setup.
+
+### 11. Troubleshooting
+
+#### Vector store not initialized
+
+Run the document ingestion step again to rebuild the FAISS database.
+
+#### Missing API key
+
+Check your `.env` file and confirm that the required API keys are present.
+
+#### Port 8000 already in use
+
+On Windows, you can free the port with:
+
+```powershell
+netstat -ano | findstr :8000
+taskkill /PID <pid> /F
+```
+
+#### Module not found
+
+Reinstall the project dependencies:
+
+```bash
+pip install -r requirements.txt
+```
+
+### 12. Final Notes
+
+After the initial ingestion, you only need to:
+
+1. Start the API
+2. Open Swagger UI
+3. Query the system
 
 ---
 
