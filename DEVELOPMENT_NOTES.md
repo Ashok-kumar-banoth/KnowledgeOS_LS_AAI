@@ -1,4 +1,6 @@
-# KnowledgeOS - Autonomous Multi-Agent AI Knowledge Intelligence Platform
+# KnowledgeOS - Historical development notes
+
+This file documents earlier development phases; results and production aspirations below are historical, not current claims. See [README](README.md) for the verified local demo and limitations.
 
 ## Project Description
 
@@ -398,7 +400,7 @@ print(f"Confidence: {analysis.confidence}")
 
 ```
 GEMINI_API_KEY=your_api_key_here
-LLM_MODEL=gemini-1.5-flash
+LLM_MODEL=gemini-3.5-flash-lite
 LLM_TEMPERATURE=0.7
 LLM_MAX_TOKENS=2048
 LLM_MAX_RETRIES=3
@@ -1388,7 +1390,7 @@ All tests use mocking and do NOT call real Gemini API.
 
 1. Get Gemini API key from https://makersuite.google.com/app/apikey
 2. Add to .env: `GEMINI_API_KEY=your_key`
-3. Set model: `LLM_MODEL=gemini-1.5-flash` (or other models)
+3. Set model: `LLM_MODEL=gemini-3.5-flash-lite` (or other models)
 
 ### Basic Usage
 

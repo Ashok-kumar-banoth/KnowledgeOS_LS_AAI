@@ -115,5 +115,22 @@ not a dollar or token estimate. More checkpoints add overhead for easy tasks.
 
 Full offline regression with Python 3.12.16, CPU PyTorch 2.5.1 and
 HF_HUB_OFFLINE=1 / TRANSFORMERS_OFFLINE=1: **209 passed, 1 skipped** (15.13 s).
-The suite exercises mocked provider/embedding paths; a live service test with
-real credentials and an actual rebuilt embedding index remains to be performed.
+Windows/Python 3.11.9 regression after explicitly closing test SQLite connections:
+**209 passed, 1 skipped** (87.42 s). A live Windows smoke test used Groq
+GPT-OSS 20B and a freshly built MiniLM/FAISS index over one synthetic document.
+Direct generation completed in two attempts; an evidence-backed note paused
+for approval after four attempts, completed after five and returned the same
+note ID and attempt count on repeated resume. This is a functional smoke test,
+not a live accuracy or latency benchmark.
+
+The repository now includes that synthetic document under `examples/documents`.
+Follow the README to build your own index rather than loading previously
+generated artifacts. FAISS deserialization uses pickle; load only an index
+that you created and trust.
+
+Portfolio cleanup regression on Linux/Python 3.12.16: **211 passed, 1 skipped**
+(15.74 s). The two additional tests verify current model defaults and real
+FAISS creation, persistence, reload and retrieval over the synthetic sample with
+deterministic embeddings (no model download). The live Groq configuration
+remains the one previously verified on Windows. Gemini default was updated, but
+its live adapter and Docker deployment were not re-tested.

@@ -39,7 +39,7 @@ class TestLLMConfiguration:
     
     def test_config_default_values(self) -> None:
         """Test default configuration values."""
-        assert settings.llm_model == "gemini-1.5-flash"
+        assert settings.llm_model == "gemini-3.5-flash-lite"
         assert settings.llm_temperature == 0.7
         assert settings.llm_max_tokens == 2048
         assert settings.llm_max_retries == 3

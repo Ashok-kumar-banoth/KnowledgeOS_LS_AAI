@@ -44,7 +44,7 @@ class GroqProvider(BaseLLMProvider):
         try:
             logger.debug("Generating Groq response")
             response = self.client.chat.completions.create(
-                model=self.model_name or "llama-3.1-70b-versatile",
+                model=self.model_name or "openai/gpt-oss-20b",
                 messages=[{"role": "user", "content": prompt}],
                 temperature=0.7,
                 max_tokens=2048,

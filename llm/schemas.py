@@ -43,7 +43,7 @@ class LLMResponse(BaseModel):
         json_schema_extra={
             "example": {
                 "content": "This is a sample response from the LLM.",
-                "model": "gemini-1.5-flash",
+                "model": "gemini-3.5-flash-lite",
                 "stop_reason": "stop",
                 "metadata": {"tokens_used": 150},
                 "error": None,

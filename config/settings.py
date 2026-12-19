@@ -29,8 +29,8 @@ class Settings(BaseSettings):
     llm_provider: str = "gemini"
     gemini_api_key: Optional[str] = None
     groq_api_key: Optional[str] = None
-    groq_model: str = "llama-3.1-70b-versatile"
-    llm_model: str = "gemini-1.5-flash"  # Default model
+    groq_model: str = "openai/gpt-oss-20b"
+    llm_model: str = "gemini-3.5-flash-lite"  # Default model
     
     # LLM Performance Settings
     llm_temperature: float = 0.7
@@ -44,9 +44,6 @@ class Settings(BaseSettings):
     # Database Configuration (to be used in Phase 3+)
     database_url: Optional[str] = None
     durable_db_path: str = "data/processed/runs.sqlite"
-    
-    # Vector Database Configuration (to be used in Phase 3+)
-    vector_db_path: Optional[str] = None
     
     # RAG Configuration (Phase 3+)
     vector_db_path: str = "data/vectorstore"
