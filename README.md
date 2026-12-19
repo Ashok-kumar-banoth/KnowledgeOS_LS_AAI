@@ -9,7 +9,6 @@
   <img src="https://img.shields.io/badge/FAISS-Vector%20Search-4CAF50" alt="FAISS" />
   <img src="https://img.shields.io/badge/Docker-Ready-2496ED" alt="Docker" />
   <img src="https://img.shields.io/badge/License-MIT-green" alt="License" />
-  <img src="https://img.shields.io/badge/Tests-193%20Passed%20%2B%201%20Skipped-success" alt="Tests" />
 </p>
 
 <p align="center">
@@ -33,6 +32,22 @@
 - [Project Highlights](#project-highlights)
 
 ---
+
+## Durable run orchestration
+
+KnowledgeOS now includes an optional checkpointed run API: typed JSON state,
+SQLite persistence, bounded retries, evidence-ID/quote validation and explicit
+approval for transactionally idempotent local note creation. Existing RAG and
+provider integrations remain available.
+
+```bash
+python -m durable.demo
+python -m durable.benchmark --repeats 20
+```
+
+See [architecture, API walkthrough, limitations and benchmark](docs/durable-workflows.md)
+and [measured fixture results](docs/durable_benchmark.json). This is a local,
+trusted-development prototype, not an authenticated production service.
 
 ## Installation
 

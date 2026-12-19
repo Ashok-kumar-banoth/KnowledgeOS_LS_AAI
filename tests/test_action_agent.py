@@ -98,3 +98,11 @@ class TestActionNode:
 
         assert updated["action_output"]["skipped"] is True
         assert updated["tool_result"] is None
+
+
+def test_legacy_graph_does_not_implicitly_write():
+    state = make_state("Save a report")
+    agent = MagicMock()
+    updated = action_agent_node(state, action_agent=agent)
+    assert updated["action_output"]["approval_required"] is True
+    agent.run.assert_not_called()

@@ -120,6 +120,8 @@ async def general_exception_handler(request: Request, exc: Exception):
 # Include routes at both root and /api/v1 for compatibility
 app.include_router(router, tags=["knowledge"])
 app.include_router(router, prefix="/api/v1", tags=["knowledge"])
+from durable.api import router as durable_router
+app.include_router(durable_router, prefix="/api/v1")
 
 
 # Custom OpenAPI schema

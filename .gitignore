@@ -59,3 +59,7 @@ dmypy.json
 # Databases
 *.sqlite
 *.db
+*.sqlite-wal
+*.sqlite-shm
+*.db-wal
+*.db-shm

@@ -1,6 +1,6 @@
 # Core dependencies
 python-dotenv==1.0.0
-pydantic==2.5.0
+pydantic==2.9.2
 pydantic-settings==2.1.0
 
 # Logging
@@ -9,15 +9,16 @@ loguru==0.7.2
 # LLM Integration (Phase 2+)
 google-generativeai==0.3.0
 groq==0.8.0
-langchain-core==0.1.42
+langchain-core==0.2.43
 tenacity==8.2.3
 
 # RAG Pipeline (Phase 3+)
-langchain==0.1.11
-langchain-community==0.0.28
+langchain==0.2.17
+langchain-community==0.2.19
 langchain-huggingface==0.0.3
 langgraph==0.2.56
-faiss-cpu==1.7.4
+faiss-cpu==1.8.0.post1
+numpy<2
 pypdf==3.17.1
 sentence-transformers==3.0.1
 tiktoken==0.5.2
@@ -30,7 +31,6 @@ pytest-cov==4.1.0
 fastapi==0.109.0
 uvicorn==0.27.0
 python-multipart==0.0.6
-pydantic-core==2.15.0
 
 # Development utilities
 black==23.12.0
@@ -41,3 +41,6 @@ mypy==1.7.1
 # Note: The following will be added in future phases:
 # - FastAPI for API deployment (Phase 6+)
 # - Database ORM (Phase 6+)
+
+# Compatible with Starlette 0.35 and Groq 0.8 test clients
+httpx==0.27.2
