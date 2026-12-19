@@ -373,6 +373,13 @@ def action_agent_node(
             }
 
         tool_request = _build_tool_request(state)
+        if tool_request.get("action") != "search":
+            return {
+                "action_output": {"success": False, "skipped": True, "approval_required": True},
+                "tool_request": tool_request,
+                "tool_result": None,
+                "next_action": "aggregator_node",
+            }
         conversation_id = state.get("conversation_id", "default")
         logger.info("Action node: executing action request via ActionAgent")
         action_output = action_agent.run(tool_request, conversation_id=conversation_id)

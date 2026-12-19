@@ -82,7 +82,8 @@ class TestLLMClientProviderSelection:
             client = LLMClient()
             assert client.provider_name == "gemini"
 
-    def test_provider_creation_for_groq(self):
+    @patch("llm.providers.groq.Groq")
+    def test_provider_creation_for_groq(self, mock_groq):
         with patch.object(settings, "llm_provider", "groq"), patch.object(settings, "groq_api_key", "key"):
             client = LLMClient()
             assert client.provider_name == "groq"

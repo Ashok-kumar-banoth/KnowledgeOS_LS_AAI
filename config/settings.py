@@ -43,6 +43,7 @@ class Settings(BaseSettings):
     
     # Database Configuration (to be used in Phase 3+)
     database_url: Optional[str] = None
+    durable_db_path: str = "data/processed/runs.sqlite"
     
     # Vector Database Configuration (to be used in Phase 3+)
     vector_db_path: Optional[str] = None
