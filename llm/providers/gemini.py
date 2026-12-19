@@ -37,7 +37,7 @@ class GeminiProvider(BaseLLMProvider):
             if hasattr(target_genai, "configure"):
                 target_genai.configure(api_key=self.api_key)
 
-            model_name = self.model_name or "gemini-1.5-flash"
+            model_name = self.model_name or "gemini-3.5-flash-lite"
             if hasattr(target_genai, "GenerativeModel"):
                 self.client = target_genai.GenerativeModel(
                     model_name=model_name,

@@ -30,8 +30,8 @@ def test_provider_selection_works():
         llm_provider="groq",
         gemini_api_key=None,
         groq_api_key="groq-key",
-        groq_model="llama-3.1-70b-versatile",
-        llm_model="gemini-1.5-flash",
+        groq_model="openai/gpt-oss-20b",
+        llm_model="gemini-3.5-flash-lite",
         llm_temperature=0.7,
         llm_max_tokens=2048,
         llm_timeout=30,
@@ -52,3 +52,11 @@ def test_invalid_provider_raises_error():
     with patch.object(llm_client, "settings", fake_settings):
         with pytest.raises(LLMInitializationError):
             LLMClient()
+
+
+def test_portfolio_model_defaults():
+    """Fresh installs use the same Groq model as our live smoke test."""
+    with patch.dict("os.environ", {}, clear=True):
+        settings = Settings(_env_file=None)
+        assert settings.groq_model == "openai/gpt-oss-20b"
+        assert settings.llm_model == "gemini-3.5-flash-lite"

@@ -63,3 +63,6 @@ dmypy.json
 *.sqlite-shm
 *.db-wal
 *.db-shm
+
+# Generated local FAISS indexes contain source text; rebuild from documents.
+data/vectorstore/

@@ -151,13 +151,13 @@ def _format_source_item(source: Any) -> SourceItem:
             "content": {
                 "application/json": {
                     "example": {
-                        "answer": "The offer letter was issued by the HR Team of Tutorlac.",
+                        "answer": "SQLite transactions guarantee atomicity.",
                         "sources": [
                             {
-                                "title": "Offer Letter_Tutorlac.pdf",
+                                "title": "sqlite.txt",
                                 "page": 1,
                                 "score": 0.91,
-                                "snippet": "We are delighted to offer you the role...",
+                                "snippet": "SQLite transactions guarantee atomicity. Changes can be committed or rolled back.",
                             }
                         ],
                         "quality_score": 0.71,

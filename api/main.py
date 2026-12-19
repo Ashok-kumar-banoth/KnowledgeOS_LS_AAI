@@ -51,7 +51,7 @@ async def lifespan(app: FastAPI):
 # Create FastAPI app
 app = FastAPI(
     title="KnowledgeOS API",
-    description="Production-ready multi-agent AI knowledge platform with RAG, evaluation, and memory",
+    description="Local knowledge workflow prototype with durable orchestration and RAG",
     version="1.0.0",
     lifespan=lifespan,
 )
@@ -155,7 +155,7 @@ async def root():
     return {
         "name": "KnowledgeOS API",
         "version": "1.0.0",
-        "description": "Production-ready multi-agent AI knowledge platform",
+        "description": "Local knowledge workflow prototype",
         "docs": "/docs",
         "redoc": "/redoc",
         "openapi": "/openapi.json",

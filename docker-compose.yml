@@ -7,12 +7,14 @@ services:
       dockerfile: Dockerfile
     container_name: knowledgeos-api
     ports:
-      - "8000:8000"
+      - "127.0.0.1:8000:8000"
+    env_file:
+      - .env
     environment:
       - PYTHONUNBUFFERED=1
       - API_HOST=0.0.0.0
       - API_PORT=8000
-      - API_ENVIRONMENT=production
+      - API_ENVIRONMENT=development
       - API_WORKERS=4
       - LOG_LEVEL=INFO
       - DEBUG=false

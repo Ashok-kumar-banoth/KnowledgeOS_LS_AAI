@@ -36,14 +36,14 @@ class TestGeminiProvider:
     @patch("llm.providers.gemini.genai.configure")
     @patch("llm.providers.gemini.genai.GenerativeModel")
     def test_gemini_provider_initialization(self, mock_model, mock_configure):
-        provider = GeminiProvider(api_key="test-key", model_name="gemini-1.5-flash")
+        provider = GeminiProvider(api_key="test-key", model_name="gemini-3.5-flash-lite")
         provider.initialize()
 
         mock_configure.assert_called_once_with(api_key="test-key")
         assert mock_model.called
 
     def test_gemini_provider_generate_uses_client(self):
-        provider = GeminiProvider(api_key="test-key", model_name="gemini-1.5-flash")
+        provider = GeminiProvider(api_key="test-key", model_name="gemini-3.5-flash-lite")
         provider.client = MagicMock()
         provider.client.generate_content.return_value.text = "hello"
 
@@ -59,14 +59,14 @@ class TestGroqProvider:
         mock_client = MagicMock()
         mock_groq_cls.return_value = mock_client
 
-        provider = GroqProvider(api_key="test-key", model_name="llama-3.1-70b-versatile")
+        provider = GroqProvider(api_key="test-key", model_name="openai/gpt-oss-20b")
         provider.initialize()
 
         mock_groq_cls.assert_called_once_with(api_key="test-key")
         assert provider.client is mock_client
 
     def test_groq_provider_generate_uses_client(self):
-        provider = GroqProvider(api_key="test-key", model_name="llama-3.1-70b-versatile")
+        provider = GroqProvider(api_key="test-key", model_name="openai/gpt-oss-20b")
         provider.client = MagicMock()
         provider.client.chat.completions.create.return_value.choices[0].message.content = "groq reply"
 

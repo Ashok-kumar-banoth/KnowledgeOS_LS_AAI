@@ -363,3 +363,28 @@ class TestRAGConfiguration:
 
 if __name__ == "__main__":
     pytest.main([__file__, "-v"])
+
+
+def test_clean_clone_demo_creates_and_reloads_real_faiss(tmp_path):
+    """Use the public sample and real FAISS, with no model download or credentials."""
+    from langchain_core.embeddings import Embeddings
+
+    class FixtureEmbeddings(Embeddings):
+        def embed_documents(self, texts):
+            return [self.embed_query(text) for text in texts]
+
+        def embed_query(self, text):
+            return [1.0, 0.0, 0.0]
+
+    sample = Path(__file__).resolve().parents[1] / "examples" / "documents"
+    index = tmp_path / "demo_index"
+    with patch("rag.embeddings.HuggingFaceEmbeddings", return_value=FixtureEmbeddings()):
+        pipeline = RAGPipeline(vector_db_path=str(index))
+        assert pipeline.ingest_documents(str(sample)) == 1
+        assert (index / "index.faiss").is_file()
+        assert (index / "index.pkl").is_file()
+        reloaded = RAGPipeline(vector_db_path=str(index))
+        assert reloaded.load_existing_store()
+        docs = reloaded.retrieve_documents("How do SQLite transactions work?")
+        assert len(docs) == 1
+        assert "SQLite transactions guarantee atomicity." in docs[0].page_content
