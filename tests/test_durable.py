@@ -1,3 +1,4 @@
+from contextlib import closing
 import sqlite3
 import tempfile
 import unittest
@@ -43,13 +44,13 @@ class DurableTests(unittest.TestCase):
         run = self.engine.create("Save a SQLite note", task="action")
         end = self.engine.resume(run.run_id)
         self.assertEqual(end.status, "awaiting_approval")
-        with sqlite3.connect(self.path) as db:
+        with closing(sqlite3.connect(self.path)) as db:
             self.assertEqual(db.execute("SELECT COUNT(*) FROM notes").fetchone()[0], 0)
         self.engine.decide(run.run_id, True)
         end = Engine(self.path, FixtureBackend()).resume(run.run_id)
         self.assertEqual(end.note_id, run.run_id)
         self.assertEqual(self.engine.resume(run.run_id), end)
-        with sqlite3.connect(self.path) as db:
+        with closing(sqlite3.connect(self.path)) as db:
             self.assertEqual(db.execute("SELECT COUNT(*) FROM notes").fetchone()[0], 1)
 
     def test_rejected_action_never_writes(self):
@@ -57,7 +58,7 @@ class DurableTests(unittest.TestCase):
         self.engine.resume(run.run_id)
         self.engine.decide(run.run_id, False)
         self.assertEqual(self.engine.resume(run.run_id).status, "rejected")
-        with sqlite3.connect(self.path) as db:
+        with closing(sqlite3.connect(self.path)) as db:
             self.assertEqual(db.execute("SELECT COUNT(*) FROM notes").fetchone()[0], 0)
 
     def test_early_approval_rejected(self):
